@@ -133,10 +133,11 @@ def main():
         )
         steering.load(args.steering_vec)
 
+    tokenizer = wrapper.tokenizer
     if args.dataset == "truthfulqa":
-        items = load_truthfulqa(max_samples=args.n_samples)
+        items = load_truthfulqa(max_samples=args.n_samples, tokenizer=tokenizer)
     else:
-        items = load_triviaqa(max_samples=args.n_samples)
+        items = load_triviaqa(max_samples=args.n_samples, tokenizer=tokenizer)
 
     # Baseline: greedy with no routing
     print("[ablation] Running greedy (no routing)...")

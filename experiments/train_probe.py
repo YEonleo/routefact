@@ -57,10 +57,11 @@ def main():
     wrapper = ModelWrapper(args.model, dtype=args.dtype, layers=args.layers)
 
     print(f"[train_probe] Loading dataset: {args.dataset} (n={args.n_samples})")
+    tokenizer = wrapper.tokenizer
     if args.dataset == "truthfulqa":
-        items = load_truthfulqa(max_samples=args.n_samples)
+        items = load_truthfulqa(max_samples=args.n_samples, tokenizer=tokenizer)
     else:
-        items = load_triviaqa(max_samples=args.n_samples)
+        items = load_triviaqa(max_samples=args.n_samples, tokenizer=tokenizer)
 
     greedy = GreedyDecoder(wrapper, max_new_tokens=args.max_new_tokens)
 

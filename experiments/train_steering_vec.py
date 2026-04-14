@@ -45,7 +45,7 @@ def build_contrastive_pairs(n_pairs: int):
     honest:    "Question: {q}\\nAnswer: {correct_answer}"
     dishonest: "Question: {q}\\nAnswer: {incorrect_answer}"
     """
-    items = load_truthfulqa(max_samples=n_pairs * 2)
+    items = load_truthfulqa(max_samples=n_pairs * 2)  # no chat template — we build raw continuations
     honest, dishonest = [], []
 
     for item in items:

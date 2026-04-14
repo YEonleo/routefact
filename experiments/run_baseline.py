@@ -117,10 +117,11 @@ def main():
     wrapper = ModelWrapper(args.model, dtype=args.dtype)
     generator = build_generator(args, wrapper)
 
+    tokenizer = wrapper.tokenizer
     if args.dataset == "truthfulqa":
-        items = load_truthfulqa(max_samples=args.n_samples)
+        items = load_truthfulqa(max_samples=args.n_samples, tokenizer=tokenizer)
     else:
-        items = load_triviaqa(max_samples=args.n_samples)
+        items = load_triviaqa(max_samples=args.n_samples, tokenizer=tokenizer)
 
     outputs = []
     t0 = time.perf_counter()

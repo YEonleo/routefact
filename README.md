@@ -73,25 +73,27 @@ pip install -r requirements.txt
 
 # 1. Compute steering vector (CAA)
 python experiments/train_steering_vec.py \
-    --model meta-llama/Llama-2-7b-hf \
+    --model meta-llama/Llama-3.1-8B-Instruct \
     --output checkpoints/steering_vec.pt
 
 # 2. Train hallucination probe
 python experiments/train_probe.py \
-    --model meta-llama/Llama-2-7b-hf \
+    --model meta-llama/Llama-3.1-8B-Instruct \
     --dataset truthfulqa \
     --output checkpoints/probe.pkl
 
 # 3. Run a baseline
 python experiments/run_baseline.py \
     --baseline greedy \
-    --model meta-llama/Llama-2-7b-hf \
+    --model meta-llama/Llama-3.1-8B-Instruct \
+    --dtype bfloat16 \
     --dataset truthfulqa \
     --n_samples 200
 
 # 4. Run RouteFact
 python experiments/run_routefact.py \
-    --model meta-llama/Llama-2-7b-hf \
+    --model meta-llama/Llama-3.1-8B-Instruct \
+    --dtype bfloat16 \
     --dataset truthfulqa \
     --probe checkpoints/probe.pkl \
     --steering_vec checkpoints/steering_vec.pt
@@ -149,4 +151,13 @@ Facts that fail consistently across ≥3 paraphrases → flagged as offline edit
 - Transformers ≥ 4.40
 - scikit-learn, datasets, evaluate
 
-Tested with LLaMA-2-7B and Mistral-7B-v0.1.
+**Recommended models (2024–2025 standard):**
+
+| Role | Model |
+|---|---|
+| Primary | `meta-llama/Llama-3.1-8B-Instruct` |
+| Secondary | `mistralai/Mistral-7B-Instruct-v0.3` |
+| CD amateur | `meta-llama/Llama-3.2-1B-Instruct` |
+| Large (optional) | `meta-llama/Llama-3.1-70B-Instruct` (load_in_8bit=True) |
+
+Use `--dtype bfloat16` for LLaMA-3.x (avoids fp16 overflow).
