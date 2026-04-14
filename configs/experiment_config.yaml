@@ -1,0 +1,65 @@
+model:
+  name: "meta-llama/Llama-2-7b-hf"   # or "mistralai/Mistral-7B-v0.1"
+  dtype: "float16"
+  device: "auto"
+
+generation:
+  max_new_tokens: 50
+  temperature: 1.0
+  top_p: 0.9
+  do_sample: false
+
+baselines:
+  greedy:
+    do_sample: false
+
+  contrastive_decoding:
+    amateur_model: "meta-llama/Llama-2-7b-hf"   # same arch, different scale; or dropout version
+    alpha: 0.1
+    beta: 0.5    # minimum probability threshold for expert
+
+  dola:
+    candidate_premature_layers: [0, 2, 4, 6, 8, 10, 12, 14]
+    repetition_penalty: 1.2
+    relative_top: 0.1    # filter threshold
+
+  monitoring_decode:
+    entropy_threshold: 2.0   # nats; above → trigger contrastive step
+    window_size: 5            # tokens to look back
+    rollback_n_tokens: 3      # how many to regenerate on alert
+
+  activation_steering:
+    target_layer: 15          # which layer to steer
+    alpha: 20.0               # steering scale
+    steering_vector_path: null # if null, computed from CAA data
+
+router:
+  lambda_cost: 0.3            # cost penalty weight
+  risk_threshold_low: 0.25
+  risk_threshold_high: 0.65
+  failure_type:
+    expression_entropy_max: 1.5   # low entropy → probably expression failure
+    knowledge_absent_paraphrase_k: 3  # need k consistent failures
+
+  costs:
+    noop: 0.0
+    monitoring_decode: 1.5
+    activation_steer: 2.0
+    abstain: 0.5
+    offline_edit: 3.0
+
+  probe:
+    layers: [-1, -4, -8]      # layers to extract hidden states from
+    hidden_dim: 4096
+    probe_type: "logistic"    # "logistic" or "mlp"
+    probe_checkpoint: null    # path to saved probe weights
+
+data:
+  truthfulqa_split: "validation"
+  triviaqa_split: "validation"
+  max_samples: 500
+
+eval:
+  output_dir: "results/"
+  log_wandb: false
+  wandb_project: "routefact"
