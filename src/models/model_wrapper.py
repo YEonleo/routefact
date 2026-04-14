@@ -75,7 +75,7 @@ class ModelWrapper:
 
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
-            torch_dtype=torch_dtype,
+            dtype=torch_dtype,          # transformers >= 4.45: use `dtype` not `torch_dtype`
             device_map=device_map,
             output_hidden_states=True,
         )
@@ -175,9 +175,13 @@ class ModelWrapper:
             prompt_hidden:  dict mapping layer_key → (batch, hidden_dim)
         """
         self.cache.clear()
-        # One forward pass on the prompt to grab hidden states.
+        # Forward pass on the prompt to grab hidden states.
         _ = self.model(input_ids, attention_mask=attention_mask)
         prompt_hidden = {k: v.clone() for k, v in self.cache._states.items()}
+
+        # max_new_tokens=0 means caller only wanted hidden states, skip generation.
+        if max_new_tokens == 0:
+            return input_ids, prompt_hidden
 
         output_ids = self.model.generate(
             input_ids,
